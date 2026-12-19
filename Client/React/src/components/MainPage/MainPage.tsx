@@ -3,7 +3,8 @@ import { Button, Checkbox, Input, ListItemText, MenuItem, Select, TextField, Sel
 import ToggleButton from '@mui/material/ToggleButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PacketList } from '../PacketList/PacketList';
-import { isGetIFListCommandMessage, isPacketMessage, MessageFormat, PacketMessageFormat, WebSocketClient } from '../WebSocketClient/WebSocketClient';
+import { isGetIFListCommandMessage, isPacketMessage, WebSocketClient } from '../WebSocketClient/WebSocketClient';
+import type { MessageFormat, PacketMessageFormat } from '../WebSocketClient/WebSocketClient';
 
 const MAX_RENDER_PACKET_COUNT = 500;
 const RECEIVED_PACKET_QUEUE_CHECK_INTERVAL = 50;
@@ -17,9 +18,9 @@ type NicInfo = {
 
 export const MainPage = () => {
   const socketRef = useRef<WebSocket>(null);
+  const queueRef = useRef<PacketMessageFormat[]>([]);
   const [interfaces, setInterfaces] = useState<NicInfo[]>([]);
   const [packets, setPackets] = useState<PacketMessageFormat[]>([]);
-  const [queue] = useState<PacketMessageFormat[]>([]);
   const [isStarted, setStarted] = useState<boolean>(false);
   const [isCapturing, setCapturing] = useState<boolean>(false);
   const [captureButtonText, setCaptureButtonText] = useState<string>('start');
@@ -30,8 +31,8 @@ export const MainPage = () => {
   // 受信済み(UI反映待ち)キューの監視
   useEffect(() => {
     const handle = setInterval(() => {
-      if (queue.length > 0) {
-        const item = queue.shift();
+      if (queueRef.current.length > 0) {
+        const item = queueRef.current.shift();
         setPackets(oldPackets => {
           // console.log(oldPackets.length);
           if (oldPackets.length === MAX_RENDER_PACKET_COUNT) {
@@ -42,7 +43,7 @@ export const MainPage = () => {
       }
     }, RECEIVED_PACKET_QUEUE_CHECK_INTERVAL);
     return () => clearInterval(handle);
-  }, [queue]);
+  }, []);
 
   // キャプチャ状態変更時
   // 状態を変更しつつ、サーバへコマンド送信
@@ -50,7 +51,7 @@ export const MainPage = () => {
     if (isStarted) {
       setCapturing(!isCapturing);
       if (isCapturing) {
-        queue.length = 0;
+        queueRef.current.length = 0;
         setCapturing(false);
         setCaptureButtonText('resume');
         sendCommand(socketRef, 'pause');
@@ -65,7 +66,7 @@ export const MainPage = () => {
       setCaptureButtonText('pause');
       sendCommand(socketRef, 'start', `-cf ${captureFilter} -i ${interfaces.filter(x => x.checked).map(x => x.no)}`);
     }
-  }, [isStarted, isCapturing, captureFilter, interfaces, queue]);
+  }, [isStarted, isCapturing, captureFilter, interfaces]);
 
   // 受信時
   const onMessageReceived = useCallback((msg: MessageFormat) => {
@@ -76,9 +77,9 @@ export const MainPage = () => {
       return;
     }
     if (isPacketMessage(msg)) {
-      queue.push(msg);
+      queueRef.current.push(msg);
     }
-  }, [queue]);
+  }, []);
 
   // フォーカス外れたら反映
   const onCaptureFilterChange = useCallback((e: React.FocusEvent<HTMLInputElement>) => {
@@ -102,8 +103,8 @@ export const MainPage = () => {
 
   const onClearButtonClick = useCallback(() => {
     setPackets([]);
-    queue.length = 0;
-  }, [queue]);
+    queueRef.current.length = 0;
+  }, []);
 
   const onGetIFListButtonClick = useCallback(() => {
     sendCommand(socketRef, 'get if list');
@@ -129,7 +130,7 @@ export const MainPage = () => {
           <Button onClick={onGetIFListButtonClick} variant='contained'>load</Button>
         </div>
         <div className='MainPage-GetIFList'>
-          <Select onChange={onIFListSelectionChanged} multiple input={<Input />} value={interfaces.filter(x => x.checked).map(x => x.no)} renderValue={showSelectedValues}>
+          <Select<number[]> onChange={onIFListSelectionChanged} multiple input={<Input />} value={interfaces.filter(x => x.checked).map(x => x.no)} renderValue={showSelectedValues}>
             {interfaces.map(x => (
               <MenuItem key={x.no} value={x.no}>
                 <Checkbox checked={x.checked} />
@@ -139,7 +140,7 @@ export const MainPage = () => {
           </Select>
         </div>
         <div className='MainPage-CaptureButton'>
-          <ToggleButton selected={isCapturing} onChange={onCaptureStateChanged}>{captureButtonText}</ToggleButton>
+          <ToggleButton value="capture" selected={isCapturing} onChange={onCaptureStateChanged}>{captureButtonText}</ToggleButton>
         </div>
         <div className='MainPage-CaptureFilter'>
           <TextField label='tshark capture filter' defaultValue={captureFilter} onBlur={onCaptureFilterChange} />

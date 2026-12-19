@@ -1,0 +1,8 @@
+minimumReleaseAgeExclude:
+  - '@babel/core@8.1.9'
+  - '@babel/generator@8.1.9'
+  - '@babel/parser@8.1.9'
+  - sass@2.2.0
+  - webpack@5.114.1
+allowBuilds:
+  '@parcel/watcher': true

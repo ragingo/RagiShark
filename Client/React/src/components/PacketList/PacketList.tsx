@@ -1,5 +1,5 @@
 import React from 'react';
-import { PacketMessageFormat } from '../WebSocketClient/WebSocketClient';
+import type { PacketMessageFormat } from '../WebSocketClient/WebSocketClient';
 
 type Props = {
   packets: PacketMessageFormat[],
