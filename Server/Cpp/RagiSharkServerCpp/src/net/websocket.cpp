@@ -60,17 +60,30 @@ namespace ragii::net
         if (!m_Socket->listen()) {
             return false;
         }
-        if (!m_Socket->accept()) {
-            return false;
-        }
         while (true)
         {
-            std::string s;
-            int len = m_Socket->receive(s);
-            if (len == 0) {
-                continue;
+            if (!m_Socket->accept()) {
+                return false;
             }
-            onMessageReceived(s);
+
+            std::string pending;
+            while (true) {
+                std::string chunk;
+                int len = m_Socket->receive(chunk);
+                if (len <= 0) {
+                    break;
+                }
+
+                pending += chunk;
+                if (pending.starts_with("GET /") &&
+                    pending.find("\r\n\r\n") == std::string::npos) {
+                    continue;
+                }
+                onMessageReceived(pending);
+                pending.clear();
+            }
+
+            m_Socket->close();
         }
         return true;
     }
@@ -106,7 +119,10 @@ namespace ragii::net
 
     void WebSocket::onGetRequestReceived(std::string_view msg)
     {
-        const auto pattern = std::regex("Sec-WebSocket-Key: (.*)");
+        const auto pattern = std::regex(
+            "Sec-WebSocket-Key: ([^\\r\\n]+)",
+            std::regex_constants::icase
+        );
         std::cmatch m;
         if (!std::regex_search(msg.data(), m, pattern)) {
             return;
@@ -136,7 +152,7 @@ namespace ragii::net
         header += "HTTP/1.1 101 Switching Protocols\r\n";
         header += "Connection: Upgrade\r\n";
         header += "Upgrade: websocket\r\n";
-        header += "Sec-WebSocket-Accept: " + hash + "\r\n";
+        header += "Sec-WebSocket-Accept: " + hash + "\r\n\r\n";
 
         m_Socket->send(header);
     }

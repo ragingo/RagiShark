@@ -125,7 +125,11 @@ namespace ragii::net
         std::vector<char> buf;
         buf.resize(size);
         int total_len = ::recv(m_Socket, buf.data(), size, 0);
-        text.assign(buf.data());
+        if (total_len > 0) {
+            text.assign(buf.data(), static_cast<size_t>(total_len));
+        } else {
+            text.clear();
+        }
         return total_len;
     }
 
