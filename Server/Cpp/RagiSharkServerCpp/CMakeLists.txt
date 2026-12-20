@@ -11,6 +11,7 @@ if (MSVC)
     add_compile_options(/W4)
     set_property(DIRECTORY ${CMAKE_CURRENT_LIST_DIR} PROPERTY VS_STARTUP_PROJECT "${CMAKE_PROJECT_NAME}")
 elseif(CMAKE_CXX_COMPILER_ID MATCHES Clang|GNU|AppleClang)
+    # add_definitions(-DUNICODE -D_UNICODE)
     add_compile_options(-Wall -Wextra -pedantic)
     add_compile_options(-Wno-unused-function -Wno-unused-parameter -Wno-padded -Wno-sign-conversion -Wno-sign-compare)
 endif()
@@ -20,10 +21,13 @@ endif()
 include_directories(include)
 
 set(RagiSharkServerCpp_Sources
+    src/diagnostics/macos/process.cpp
     src/diagnostics/windows/process.cpp
-    src/net/socket.cpp
+    src/net/macos/socket.cpp
+    src/net/windows/socket.cpp
     src/net/websocket.cpp
-    src/util/util_windows.cpp
+    src/util/macos/util.cpp
+    src/util/windows/util.cpp
     src/main.cpp
 )
 

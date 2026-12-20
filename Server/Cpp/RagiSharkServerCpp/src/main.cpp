@@ -15,7 +15,7 @@ using namespace ragii::diagnostics;
 
 std::mutex mtx;
 
-int main()
+int main(int argc, char* argv[])
 {
     std::deque<std::string> sendQueue;
 
@@ -25,10 +25,13 @@ int main()
     #if defined(RAGII_WINDOWS)
     nic = "6"; // 動作環境依存
     #endif
+    if (argc > 1) {
+        nic = argv[1];
+    }
 
     ProcessStartInfo psi;
     psi.Name = "tshark";
-    psi.Args = { "-i", nic, "-T ek", "-e frame.number", "-e ip.proto", "-e ip.src", "-e ip.dst", "-e tcp.srcport", "-e tcp.dstport" };
+    psi.Args = { "-i", nic, "-T", "ek", "-e", "frame.number", "-e", "ip.proto", "-e", "ip.src", "-e", "ip.dst", "-e", "tcp.srcport", "-e", "tcp.dstport" };
     psi.RedirectStdOut = true;
 
     std::cout << ragii::util::join(" ", psi.Args) << std::endl;
