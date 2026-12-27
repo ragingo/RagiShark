@@ -2,6 +2,6 @@
 
 pushd ./Client/React
 
-yarn start
+pnpm start
 
 popd

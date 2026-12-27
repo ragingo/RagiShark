@@ -3,10 +3,16 @@ Web版WireShark
 WebSocket接続しているクライアントに対し、
 TSharkによるキャプチャデータを送信しまくる実験
 
-## Client
-- TypeScript, React
+## クライアント
+- React / React DOM: 19.3.1
+- TypeScript: 7.1.2（ESLint用にTypeScript 6.0.3も併用）
+- パッケージマネージャー: pnpm 12.30.1（Node.js >=26）
+  - `cd Client/React`
+  - `pnpm install --frozen-lockfile`
+  - `pnpm start`
+  - リポジトリのルートから `./run_client.sh` を実行するとクライアントが起動します。
 
-## Server
+## サーバー
 - TShark
 - C#, .NET 9
   - 簡易(手抜き)WebSocketサーバ実装
