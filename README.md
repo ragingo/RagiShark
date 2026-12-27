@@ -27,7 +27,7 @@ LISTEN_ADDR=127.0.0.1
 LISTEN_PORT=8080
 ```
 
-`run_server.sh` が起動対象として扱う実装は、現在のところC#です。
+`run_server.sh` では `IMPL_LANG=CS` または `IMPL_LANG=SW` を選ぶと、対応するサーバーを起動します。
 
 ### 2. クライアント設定
 
@@ -147,5 +147,17 @@ cargo run
 ディレクトリ: [`Server/Swift/RagiSharkServerSwift`](Server/Swift/RagiSharkServerSwift)
 
 - Swiftによる簡易HTTP / WebSocketサーバー実装
-- Xcodeプロジェクトを含む
+- Swift Package Managerのみで管理（Xcodeプロジェクト不要）
 - macOSでのTShark連携を想定
+
+ビルドと起動:
+
+```bash
+cd Server/Swift/RagiSharkServerSwift
+swift build
+swift run
+```
+
+`swift run` は既定でポート8080を使用します。リポジトリルートの `run_server.sh` から起動する場合は、`Server/.env` の `IMPL_LANG=SW` と `LISTEN_PORT` が使われます。
+
+Xcodeでデバッグする場合は、このディレクトリを開き、`RagiSharkServerSwift` schemeを実行します。XcodeはSPMパッケージからschemeを生成するため、`.xcodeproj` は不要です。

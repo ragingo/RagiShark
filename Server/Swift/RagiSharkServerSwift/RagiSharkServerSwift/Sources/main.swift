@@ -8,7 +8,16 @@
 import Foundation
 
 func main() {
-    let arguments = ["-p": "9877"] // TODO: CommandLine.arguments
+    var arguments: [String: String] = [:]
+    var commandLineArguments = CommandLine.arguments.dropFirst().makeIterator()
+    while let key = commandLineArguments.next() {
+        guard let value = commandLineArguments.next() else {
+            print("Missing value for \(key)")
+            exit(EXIT_FAILURE)
+        }
+        arguments[key] = value
+    }
+
     let app = App()
     app.run(arguments: arguments)
 }

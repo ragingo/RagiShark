@@ -11,7 +11,7 @@ class App {
     private let tshark = TShark()
 
     func run(arguments: [String: String]) {
-        guard let listenPort = Int(arguments["-p"] ?? "8888") else {
+        guard let listenPort = Int(arguments["-p"] ?? "8080") else {
             exit(EXIT_FAILURE)
         }
         guard let server = WebSocketServer(port: listenPort) else {

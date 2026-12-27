@@ -19,11 +19,16 @@ run_cs() {
     dotnet run --project $APP -- "${APP_ARGS[@]}"
 }
 
+run_sw() {
+    readonly APP=./Swift/RagiSharkServerSwift
+    swift run --package-path "$APP" RagiSharkServerSwift -p "$LISTEN_PORT"
+}
+
 case "$IMPL_LANG" in
     CS) run_cs ;;
     CPP) echo "C++" ;;
     RS) echo "Rust" ;;
-    SW) echo "Swift" ;;
+    SW) run_sw ;;
 esac
 
 popd > /dev/null
