@@ -14,10 +14,11 @@ TSharkによるキャプチャデータを送信しまくる実験
 
 ## サーバー
 - TShark
-- C#, .NET 9
+- C#, .NET 11
   - 簡易(手抜き)WebSocketサーバ実装
     - 独自コマンド受信
     - データ送信
+  - macOS では.NET 11 SDKとWireshark (TShark) をインストールし、`Server/CSharp/RagiSharkServerCS` で `dotnet build` または `dotnet run -- -l 127.0.0.1 -p 8080` を実行します。TSharkは `/Applications/Wireshark.app/Contents/MacOS/tshark` または `PATH` 上から起動します。
 - C++23 (今はWindows専用)
   - 簡易(手抜き)WebSocketサーバ実装
     - データ送信
