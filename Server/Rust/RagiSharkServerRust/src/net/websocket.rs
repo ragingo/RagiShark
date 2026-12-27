@@ -35,7 +35,7 @@ pub fn websocket_header_parse(header: &mut WebSocketHeader, data: &[u8])
     header.payload_length = b1 & 0x7f;
 }
 
-pub fn websocket_header_create(header: &mut Vec<u8>, fin: bool, opcode: u8, len: i32)
+pub fn websocket_header_create(header: &mut Vec<u8>, fin: bool, opcode: u8, len: u64)
 {
     let fin_val: u8 = if fin { 1 } else { 0 };
 
@@ -55,14 +55,20 @@ pub fn websocket_header_create(header: &mut Vec<u8>, fin: bool, opcode: u8, len:
         header.resize(10, 0);
         header[0] = (fin_val << 7) | opcode;
         header[1] = 127;
-        header[2] = (len >> 56) as u8;
-        header[3] = ((len >> 48) & 0xff) as u8;
-        header[4] = ((len >> 40) & 0xff) as u8;
-        header[5] = ((len >> 32) & 0xff) as u8;
-        header[6] = ((len >> 24) & 0xff) as u8;
-        header[7] = ((len >> 16) & 0xff) as u8;
-        header[8] = ((len >> 8) & 0xff) as u8;
-        header[9] = ((len >> 0) & 0xff) as u8;
+        header[2..10].copy_from_slice(&len.to_be_bytes());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::websocket_header_create;
+
+    #[test]
+    fn websocket_header_create_encodes_large_payload_length() {
+        let mut header = Vec::new();
+        websocket_header_create(&mut header, true, 0x2, 0x1_0000_0000);
+
+        assert_eq!(header, [0x82, 127, 0, 0, 0, 1, 0, 0, 0, 0]);
     }
 }
 

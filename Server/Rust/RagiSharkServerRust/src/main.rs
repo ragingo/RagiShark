@@ -18,11 +18,10 @@ fn on_connected(mut stream: &TcpStream) {
 }
 
 fn test() {
-    if cfg!(windows) {
-        unsafe {
-            platform::windows::SetConsoleOutputCP(65001);
-            platform::windows::MessageBoxA(0, "text\0".as_ptr(), "caption\0".as_ptr(), 0);
-        };
+    #[cfg(windows)]
+    unsafe {
+        platform::windows::SetConsoleOutputCP(65001);
+        platform::windows::MessageBoxA(0, "text\0".as_ptr(), "caption\0".as_ptr(), 0);
     }
 
     let output = Command::new("tshark").arg("-D").output().unwrap();
