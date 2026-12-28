@@ -1,16 +1,17 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.4
 
 import PackageDescription
 
 let package = Package(
     name: "RagiSharkServerSwift",
     platforms: [
-        .macOS(.v11),
+        .macOS(.v27),
     ],
     targets: [
         .executableTarget(
             name: "RagiSharkServerSwift",
             path: "RagiSharkServerSwift/Sources"
         ),
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
