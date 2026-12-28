@@ -8,9 +8,21 @@
 import Foundation
 
 final class TShark {
-    private static let appPath = "/Applications/Wireshark.app/Contents/MacOS/tshark"
+    private static let appPaths = [
+        "tshark",
+        "/opt/homebrew/bin/tshark",
+        "/Applications/Wireshark.app/Contents/MacOS/tshark",
+    ]
 
-    private let process = Process(applicationPath: appPath)
+    private let process: Process
+
+    init?() {
+        let appPath = TShark.appPaths.first { FileManager.default.fileExists(atPath: $0) }
+        guard let appPath else {
+            return nil
+        }
+        process = Process(applicationPath: appPath)
+    }
 
     private func run(arguments: [String], completion: (() -> Void)? = nil) {
         process.runCompletionHandler = completion

@@ -40,7 +40,7 @@ extension App: WebSocketServerDelegate {
 
     private func onGetIFList(_ webSocketServer: WebSocketServer) {
         print("[App:onGetIFList] interfaces")
-
+        guard let tshark else { return }
         tshark.interfaces {
             let interfaces = $0.enumerated().map { i, interface in
                 Interface(no: i + 1, name: interface)
